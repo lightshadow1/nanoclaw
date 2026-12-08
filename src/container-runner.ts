@@ -17,6 +17,7 @@ import {
   GROUPS_DIR,
   HISTORY_SEARCH_ENABLED,
   IDLE_TIMEOUT,
+  TIMEZONE,
 } from './config.js';
 import { readEnvFile } from './env.js';
 import { logger } from './logger.js';
@@ -240,6 +241,9 @@ function buildContainerArgs(mounts: VolumeMount[], containerName: string): strin
     args.push('--user', `${hostUid}:${hostGid}`);
     args.push('-e', 'HOME=/home/node');
   }
+
+  // Agents date plans and journal notes from their own clock; match the host's local day, not UTC.
+  args.push('-e', `TZ=${TIMEZONE}`);
 
   for (const mount of mounts) {
     if (mount.readonly) {

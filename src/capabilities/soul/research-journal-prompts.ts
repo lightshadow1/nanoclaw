@@ -3,7 +3,7 @@
 // task. The journal steps inside the curation and production prompts live
 // with those prompts (curator-prompts.ts, planning-prompts.ts).
 //
-// Containers run in UTC, so every date the agent writes into the vault comes
+// Every date the agent writes into the vault comes
 // from `TZ=<timezone> date +%F` — the host's local calendar, matching the
 // cron schedules and the note names the host looks for.
 
@@ -28,7 +28,7 @@ The owner's Obsidian vault is mounted read-write at \`/workspace/extra/notes\`. 
 - Only change a note when the owner asks you to, when it has comments addressed to you, or when it is your own write-up under \`Research Journal/\`. Edit the specific lines; never rewrite a whole note.
 - Never touch \`.obsidian/\` or \`.livesync/\`.
 - Deleting or renaming a note deletes or renames it on every device. Ask first.
-- Today's date is \`${todayCommand(o)}\` (the container clock is UTC). Use it for every date you write in the vault.
+- Today's date is \`${todayCommand(o)}\`. Use it for every date you write in the vault.
 
 ### Chat or note?
 

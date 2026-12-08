@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { EventEmitter } from 'events';
 import { PassThrough } from 'stream';
-import { exec } from 'child_process';
+import { exec, spawn } from 'child_process';
 vi.mock('./document-inbox.js', () => ({ ensureDocumentInbox: (group: string) => `/host-inbox/${group}` }));
 
 // Sentinel markers must match container-runner.ts
@@ -18,6 +18,7 @@ vi.mock('./config.js', () => ({
   GROUPS_DIR: '/tmp/nanoclaw-test-groups',
   HISTORY_SEARCH_ENABLED: true,
   IDLE_TIMEOUT: 1800000, // 30min
+  TIMEZONE: 'America/Toronto',
 }));
 
 // Mock logger
@@ -213,6 +214,17 @@ describe('container-runner timeout behavior', () => {
     expect(result.status).toBe('success');
     expect(result.newSessionId).toBe('session-456');
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('passes the host timezone into the container', async () => {
+    const resultPromise = runContainerAgent(testGroup, testInput, () => {}, async () => {});
+    const args = vi.mocked(spawn).mock.calls.at(-1)![1] as string[];
+    expect(args[args.indexOf('TZ=America/Toronto') - 1]).toBe('-e');
+    expect(args.indexOf('TZ=America/Toronto')).toBeLessThan(args.indexOf('nanoclaw-agent:latest'));
+    emitOutputMarker(fakeProc, { status: 'success', result: 'done' });
+    fakeProc.emit('close', 0);
+    await vi.advanceTimersByTimeAsync(1);
+    expect((await resultPromise).status).toBe('success');
   });
 
   it('does not apply an absolute budget to interactive execution', async () => {

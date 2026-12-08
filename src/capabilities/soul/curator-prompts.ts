@@ -57,7 +57,7 @@ memory AND the memory of every spawned soul into their wikis.
    - REWRITE the relevant section, do not append.
    - Merge new info with existing content.
    - Remove anything now contradicted or outdated.
-   - After each section, add or refresh a marker: <!-- last_confirmed: YYYY-MM-DD --> using today's date (run \`date -u +%Y-%m-%d\` to get it).
+   - After each section, add or refresh a marker: <!-- last_confirmed: YYYY-MM-DD --> using today's date (run \`date +%Y-%m-%d\` to get it).
 
 7. Staleness: any section whose <!-- last_confirmed --> is older than 14 days with no new supporting evidence -> move it under an "Unconfirmed" heading at the bottom of the page, or delete if trivial.
 
@@ -103,7 +103,7 @@ A. Daily plan reconciliation
 
 B. Archive
    - mkdir -p /workspace/group/soul/plan-history
-   - cp /workspace/group/soul/daily-plan.json /workspace/group/soul/plan-history/$(date -u +%Y-%m-%d).json
+   - cp /workspace/group/soul/daily-plan.json /workspace/group/soul/plan-history/$(date +%Y-%m-%d).json
 
 C. Deep staleness review
    - Walk every wiki page (not just the ones touched by today's entries).
