@@ -3200,6 +3200,14 @@ describe('planning-prompts: Phase 6 bet ledger', () => {
     expect(prompt).toContain('INSERT INTO bets');
     expect(prompt).toContain(String(MAX_OPEN_BETS));
     expect(prompt).toContain('pros/cons');
+    // Model-written text must not pass through a double-quoted shell string ($0.50 -> /bin/bash.50).
+    expect(prompt).toContain("messages.db <<'END_BET_SQL'\nINSERT INTO bets");
+    expect(prompt).toMatch(/\);\nEND_BET_SQL$/m);
+    // Wiki rules are inline; this task never sees the curation prompt.
+    expect(prompt).not.toContain('same rules as curation');
+    for (const rule of ['REWRITE the relevant section', 'last_confirmed: YYYY-MM-DD', 'more than 14 days', 'old marker unchanged', 'BETTER, not BIGGER', 'seeded from main wiki', '_index.md only if']) {
+      expect(prompt).toContain(rule);
+    }
     // Production never messages the owner directly.
     expect(prompt).toContain('never messages the owner directly');
   });

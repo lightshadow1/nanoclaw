@@ -247,11 +247,27 @@ ${steeringStep}   a. Read its wiki: /workspace/project/groups/SOUL/soul/wiki/_in
    b. Research the domain with your available tools (web search, browser).
       You are looking for developments since the wiki's last_confirmed dates
       that change a decision the owner faces.
-   c. Update that soul's wiki with what you learned (same rules as curation:
-      rewrite sections, refresh <!-- last_confirmed: YYYY-MM-DD -->, prune).
-   d. ${betCondition} insert ONE bet. Use single
-      quotes doubled ('') to escape any quotes inside text:
-      sqlite3 /workspace/project/store/messages.db "INSERT INTO bets (id, group_folder, title, body, recommendation, prediction, status, created_at, window_days) VALUES (lower(hex(randomblob(16))), 'SOUL', '<TITLE max ~80 chars>', '<BODY: the finding + pros/cons + concrete action, a few short paragraphs>', '<RECOMMENDATION: one sentence>', '<PREDICTION: what you expect the owner to do with it>', 'proposed', datetime('now'), ${BET_WINDOW_DAYS})"
+   c. Update that soul's wiki with what you learned:
+      - REWRITE the relevant section, do not append. Merge new findings with
+        what is there; remove anything now contradicted or outdated.
+      - After each section you update with new findings, add or refresh
+        <!-- last_confirmed: YYYY-MM-DD --> with today's date (run
+        \`date +%Y-%m-%d\`), including sections that had no marker yet.
+      - A section last confirmed more than 14 days ago that this week's
+        research did not support: move it under an "Unconfirmed" heading at
+        the bottom of the page with its old marker unchanged, or delete it
+        if trivial.
+      - The wiki should get BETTER, not BIGGER: prune irrelevant detail.
+      - Keep other HTML comments as they are (e.g. <!-- seeded from main wiki ... -->).
+      - Update _index.md only if you created, deleted, or significantly
+        changed a page.
+   d. ${betCondition} insert ONE bet. Use a quoted heredoc
+      (<<'END_BET_SQL') so the shell leaves $ and backticks in your text
+      alone, and double any single quote inside text (''). The closing
+      END_BET_SQL must be alone on its line with no indentation:
+      sqlite3 /workspace/project/store/messages.db <<'END_BET_SQL'
+INSERT INTO bets (id, group_folder, title, body, recommendation, prediction, status, created_at, window_days) VALUES (lower(hex(randomblob(16))), 'SOUL', '<TITLE max ~80 chars>', '<BODY: the finding + pros/cons + concrete action, a few short paragraphs>', '<RECOMMENDATION: one sentence>', '<PREDICTION: what you expect the owner to do with it>', 'proposed', datetime('now'), ${BET_WINDOW_DAYS});
+END_BET_SQL
       The check-in task publishes it later — do NOT send it to the chat
       yourself, and do not publish more than the single best bet per soul.
 ${journalStep}
