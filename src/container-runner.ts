@@ -102,6 +102,14 @@ export function buildVolumeMounts(
       containerPath: '/workspace/project',
       readonly: projectAccess === 'read-only',
     });
+    // Secrets reach the agent via stdin only; shadow secret files so the project mount can't expose them.
+    // data/env/env is a .env copy that older channel setup skills left behind.
+    // Only when present: Docker can't create a mountpoint inside a read-only project mount.
+    for (const secretFile of ['.env', 'data/env/env']) {
+      if (fs.existsSync(path.join(projectRoot, secretFile))) {
+        mounts.push({ hostPath: '/dev/null', containerPath: `/workspace/project/${secretFile}`, readonly: true });
+      }
+    }
 
     // Main also gets its group folder as the working directory
     mounts.push({

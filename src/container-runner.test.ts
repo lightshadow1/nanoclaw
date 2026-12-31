@@ -105,6 +105,35 @@ it('mounts only the selected group inbox read-only, even before the first docume
   }
 });
 
+it('shadows secret files wherever the project root is mounted', async () => {
+  const fs = (await import('fs')).default;
+  const shadows = ['.env', 'data/env/env'].map((f) => ({
+    hostPath: '/dev/null', containerPath: `/workspace/project/${f}`, readonly: true,
+  }));
+  vi.mocked(fs.existsSync).mockImplementation((p) => /\/(\.env|data\/env\/env)$/.test(String(p)));
+  try {
+    for (const profile of ['full', 'soul-maintenance', 'read-only', undefined] as const) {
+      const mounts = buildVolumeMounts(testGroup, true, profile); // undefined = main chat, no profile
+      const projectIdx = mounts.findIndex((m) => m.containerPath === '/workspace/project');
+      expect(projectIdx).toBeGreaterThanOrEqual(0);
+      for (const shadow of shadows) {
+        // The shadow must come after the project mount it covers.
+        expect(mounts.findIndex((m) => m.containerPath === shadow.containerPath)).toBeGreaterThan(projectIdx);
+        expect(mounts).toContainEqual(shadow);
+      }
+    }
+    const research = buildVolumeMounts(testGroup, false, 'research'); // no project mount, nothing to shadow
+    for (const shadow of shadows) expect(research).not.toContainEqual(shadow);
+    // A missing file gets no shadow: Docker can't create its mountpoint in a read-only project mount.
+    vi.mocked(fs.existsSync).mockImplementation((p) => String(p).endsWith('/.env'));
+    const envOnly = buildVolumeMounts(testGroup, true, 'read-only');
+    expect(envOnly).toContainEqual(shadows[0]);
+    expect(envOnly).not.toContainEqual(shadows[1]);
+  } finally {
+    vi.mocked(fs.existsSync).mockImplementation(() => false);
+  }
+});
+
 const testInput = {
   prompt: 'Hello',
   groupFolder: 'test-group',
