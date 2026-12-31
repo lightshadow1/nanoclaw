@@ -570,6 +570,11 @@ async function main(): Promise<void> {
     sdkEnv.ANTHROPIC_MODEL = containerInput.modelRoute.model;
     sdkEnv.CLAUDE_CODE_SUBAGENT_MODEL = containerInput.modelRoute.model;
   }
+  // The SDK's bundled CLI sends helper calls (WebFetch summaries, haiku-alias subagents)
+  // to claude-haiku-4-5-20251001 unless this is set; pin them before that model retires.
+  // shortcut: routed runs use the route model because the gateway doesn't serve
+  // claude-haiku-5-5; switch them to it once the gateway does.
+  sdkEnv.ANTHROPIC_DEFAULT_HAIKU_MODEL = containerInput.modelRoute?.model || 'claude-haiku-5-5';
 
   const __dirname = path.dirname(fileURLToPath(import.meta.url));
   const mcpServerPath = path.join(__dirname, 'ipc-mcp-stdio.js');
