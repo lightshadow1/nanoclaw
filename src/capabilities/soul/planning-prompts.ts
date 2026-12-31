@@ -190,7 +190,7 @@ export function buildProductionPrompt(
      week. Still research and write up every soul.`
     : `   - Skip any soul that already has an open (proposed or sent) bet.
    - Global cap: if ${MAX_OPEN_BETS} or more bets are open in total, stop —
-     ledger is full.`;
+     ledger is full. Skip to Output.`;
   const soulsHeading = journal ? 'For EACH soul' : 'For EACH remaining soul';
   const steeringStep = journal
     ? `   0. Read /workspace/extra/notes/Research Journal/Souls/SOUL/_Steering.md
@@ -219,9 +219,9 @@ A bet must contain ALL of:
 - a specific, current finding (not a digest, not "here's what's new");
 - a recommendation with explicit pros/cons;
 - a concrete next action the owner could take this week.
-If a soul's domain produced nothing that clears this bar, produce NOTHING for
-it. A quiet week is the normal, correct outcome — do not lower the bar to
-have something to show.
+If a soul's domain produced nothing that clears this bar, propose no bet for
+it; still do the wiki update below. A quiet week is the normal, correct
+outcome — do not lower the bar to have something to show.
 
 ## Learn from past resolutions first
 
@@ -250,11 +250,13 @@ ${steeringStep}   a. Read its wiki: /workspace/project/groups/SOUL/soul/wiki/_in
    c. Update that soul's wiki with what you learned:
       - REWRITE the relevant section, do not append. Merge new findings with
         what is there; remove anything now contradicted or outdated.
-      - After each section you update with new findings, add or refresh
-        <!-- last_confirmed: YYYY-MM-DD --> with today's date (run
-        \`date +%Y-%m-%d\`), including sections that had no marker yet.
+      - After each section this week's research updated or confirmed, add or
+        refresh <!-- last_confirmed: YYYY-MM-DD --> with today's date (run
+        \`date +%Y-%m-%d\`), including sections that had no marker yet. If
+        that section sits under the "Unconfirmed" heading, move it back above
+        that heading.
       - A section last confirmed more than 14 days ago that this week's
-        research did not support: move it under an "Unconfirmed" heading at
+        research neither updated nor confirmed: move it under an "Unconfirmed" heading at
         the bottom of the page with its old marker unchanged, or delete it
         if trivial.
       - The wiki should get BETTER, not BIGGER: prune irrelevant detail.
@@ -273,7 +275,7 @@ END_BET_SQL
 ${journalStep}
 ## Output
 
-<internal>One line per soul: bet proposed (title) or nothing cleared the
-bar.</internal> This pass never messages the owner directly.
+<internal>One line per soul: bet proposed (title), no bet allowed (open
+bet or ledger full), or nothing cleared the bar.</internal> This pass never messages the owner directly.
 `;
 }

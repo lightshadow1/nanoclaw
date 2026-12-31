@@ -3196,6 +3196,7 @@ describe('planning-prompts: Phase 6 bet ledger', () => {
     const { buildProductionPrompt } = await import('./planning-prompts.js');
     const { MAX_OPEN_BETS } = await import('./bet-store.js');
     const prompt = buildProductionPrompt('main');
+    const journalPrompt = buildProductionPrompt('main', { timezone: 'America/Toronto' });
     expect(prompt).toContain('AT MOST ONE bet');
     expect(prompt).toContain('INSERT INTO bets');
     expect(prompt).toContain(String(MAX_OPEN_BETS));
@@ -3208,6 +3209,18 @@ describe('planning-prompts: Phase 6 bet ledger', () => {
     for (const rule of ['REWRITE the relevant section', 'last_confirmed: YYYY-MM-DD', 'more than 14 days', 'old marker unchanged', 'BETTER, not BIGGER', 'seeded from main wiki', '_index.md only if']) {
       expect(prompt).toContain(rule);
     }
+    for (const p of [prompt, journalPrompt]) {
+      // Re-date sections updated or confirmed; move only those neither updated nor confirmed (rules must not overlap).
+      expect(p).toContain("research updated or confirmed, add or\n        refresh <!-- last_confirmed");
+      expect(p).toContain("research neither updated nor confirmed: move it under an \"Unconfirmed\" heading");
+      expect(p).toContain('move it back above');
+      expect(p).toContain("double any single quote inside text ('')");
+      // "No bet" must not read as "skip the soul's wiki update".
+      expect(p).not.toContain('produce NOTHING');
+      expect(p).toContain('propose no bet for\nit; still do the wiki update below');
+      expect(p).toContain('no bet allowed (open\nbet or ledger full)');
+    }
+    expect(prompt).toContain('ledger is full. Skip to Output.');
     // Production never messages the owner directly.
     expect(prompt).toContain('never messages the owner directly');
   });
